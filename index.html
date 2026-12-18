@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="LocalForge is a private, browser-based coding workspace powered by your device.">
+<meta name="color-scheme" content="dark">
+<title>LocalForge — Browser AI workspace</title>
+  <script type="module" crossorigin src="./assets/index-CjQ-GYwg.js"></script>
+  <link rel="stylesheet" crossorigin href="./assets/index-BlYWUMF-.css">
+</head>
+<body>
+<div class="shell">
+  <aside class="sidebar" id="sidebar">
+    <a class="brand" href="./" aria-label="LocalForge home"><span class="logo">LF</span><span>LocalForge<small>Personal AI workspace</small></span></a>
+    <button class="primary new-chat" id="newChat"><span class="plus">+</span> New conversation</button>
+    <section class="side-section">
+      <div class="section-head"><h2>Workspace</h2><span class="count" id="fileCount">0 files</span></div>
+      <p>Give your agent local files to read.</p>
+      <div class="file-buttons">
+        <button id="addFiles" class="outline">+ Files</button><button id="addFolder" class="outline">+ Folder</button>
+      </div>
+      <input type="file" id="files" multiple hidden>
+      <input type="file" id="folder" webkitdirectory directory multiple hidden>
+      <div class="file-list" id="fileList"><div class="empty-files">No files added</div></div>
+      <div id="fileFeedback" class="mini" role="status"></div>
+      <button id="clearFiles" class="link-button" hidden>Clear workspace</button>
+    </section>
+    <section class="side-section mode-section">
+      <div class="section-head"><h2>Agent mode</h2></div>
+      <button class="mode active" data-mode="chat"><span class="mode-icon">◈</span><span>General assistant<small>Ask, write and explain</small></span></button>
+      <button class="mode" data-mode="code"><span class="mode-icon">⌘</span><span>Code companion<small>Understand and improve code</small></span></button>
+      <button class="mode" data-mode="review"><span class="mode-icon">◎</span><span>Secure code review<small>Local files and remediation</small></span></button>
+    </section>
+    <div class="side-bottom"><button id="settings" class="flat"><span>⚙</span> Model &amp; preferences</button><button id="export" class="flat"><span>↓</span> Export conversation</button><div class="private-note"><span class="status-dot green"></span><span>Inference stays on your device</span></div></div>
+  </aside>
+  <main class="main">
+    <header class="topbar"><div class="top-left"><button class="mobile-menu flat" id="menu" aria-label="Toggle menu">☰</button><div><span class="breadcrumb">Workspace</span><span class="slash">/</span><strong id="currentMode">General assistant</strong></div></div><div class="top-right"><button class="status-pill" id="modelStatus"><span class="status-dot"></span><span id="modelStatusText">Model not loaded</span></button><button class="small-primary" id="headerLoad">Load model</button></div></header>
+    <div class="main-scroll" id="scroll">
+      <div id="welcome" class="welcome">
+        <div class="eyebrow"><span class="status-dot green"></span> LOCAL-FIRST AI</div>
+        <div class="hero-icon"><span>LF</span><i></i></div>
+        <h1>Intelligence, on your device.</h1>
+        <p class="subtitle">A personal AI assistant with access to the files you choose. No API key, no inference server, and no automatic model execution.</p>
+        <div class="model-card">
+          <div class="model-card-heading"><div class="chip-icon">▦</div><div><h2>Start your local engine</h2><p id="hardware">Checking browser support…</p></div></div>
+          <div class="select-row"><label for="quickModel">Model</label><select id="quickModel"></select></div>
+          <div class="model-detail" id="modelDetail"></div>
+          <button class="primary launch" id="start">Load model <span>→</span></button>
+          <p class="fine">Model files are downloaded on demand and may be cached by your browser. You control when compute starts.</p>
+        </div>
+        <div class="prompt-head">Try a task</div>
+        <div class="examples">
+          <button class="example" data-mode="code" data-prompt="Explain the architecture of my selected project and suggest practical improvements."><span class="example-icon">⌘</span><strong>Understand a codebase</strong><small>Explore the files you select</small></button>
+          <button class="example" data-mode="review" data-prompt="Review my selected source files for secure coding issues. Explain evidence and practical fixes."><span class="example-icon">◎</span><strong>Review my code</strong><small>Find and fix risky patterns</small></button>
+          <button class="example" data-mode="chat" data-prompt="Help me learn a technical topic step by step. Ask me what I want to learn first."><span class="example-icon">✦</span><strong>Learn something</strong><small>Work through a new concept</small></button>
+        </div>
+      </div>
+      <div id="messages" class="messages" aria-live="polite"></div>
+    </div>
+    <div class="bottom">
+      <div class="activity" id="activity" hidden><div><span id="activityText"></span><button id="cancelActivity" class="link-button">Cancel</button></div><progress id="progress" max="1" value="0"></progress></div>
+      <div class="composer"><textarea id="prompt" placeholder="Ask LocalForge anything about your workspace…" rows="2" maxlength="2400"></textarea><div class="composer-actions"><div class="composer-meta"><button id="attach" title="Add files">＋ Attach</button><span id="contextStatus">No files in context</span></div><button id="stop" class="outline" hidden>Stop</button><button class="send" id="send" aria-label="Send message" title="Send message">↑</button></div></div>
+      <div class="footer"><span>Local inference · no messages sent to a server by this app</span><span>Enter to send · Shift+Enter for newline</span></div>
+    </div>
+  </main>
+</div>
+<dialog id="settingsDialog" class="dialog">
+  <div class="dialog-head"><div><h2>Model &amp; preferences</h2><p>Control memory and generation on your device.</p></div><button class="flat close" id="closeSettings" aria-label="Close">×</button></div>
+  <label for="settingsModel">Model</label><select id="settingsModel"></select>
+  <p class="fine" id="settingsDetail"></p>
+  <label for="maxTokens">Maximum response tokens <output id="tokenOutput">768</output></label><input type="range" id="maxTokens" min="128" max="1536" step="128" value="768">
+  <label class="check"><input type="checkbox" id="reasoning"> Extended reasoning (Qwen models; uses additional tokens and time)</label>
+  <label for="temperature">Creativity <output id="tempOutput">0.4</output></label><input type="range" id="temperature" min="0" max="1" step="0.1" value="0.4">
+  <label for="preferences">Personal instructions (optional)</label><textarea id="preferences" maxlength="400" rows="3" placeholder="Example: Use concise explanations and Python examples."></textarea>
+  <p class="fine">Preferences apply to new responses. A model may have its own behavior and limitations.</p>
+  <div class="dialog-footer"><button id="unload" class="outline">Unload model</button><button id="saveSettings" class="primary">Done</button></div>
+</dialog>
+<dialog id="consentDialog" class="dialog">
+  <div class="dialog-head"><div><h2>Run AI on this device?</h2><p id="consentModel"></p></div><button id="closeConsent" class="flat close" aria-label="Close">×</button></div>
+  <div class="notice"><strong>On-device resource usage</strong><p>Loading may download several gigabytes for larger models, use significant GPU memory and increase battery or power use. Generation runs only after you submit a task.</p><p>Weights and model libraries may come from external model repositories. The app does not upload your selected files or prompts.</p></div>
+  <label class="check"><input type="checkbox" id="approve"> I understand and authorize this download and computation on the device I am using.</label>
+  <div class="dialog-footer"><button id="decline" class="outline">Cancel</button><button id="confirmLoad" class="primary" disabled>Load model</button></div>
+</dialog>
+<div id="toast" class="toast" role="status" hidden></div>
+</body>
+</html>
